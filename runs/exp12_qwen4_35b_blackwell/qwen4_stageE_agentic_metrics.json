@@ -1,0 +1,481 @@
+{
+  "config": {
+    "model_id": "Qwen/Qwen4-35B-A3B-FP8",
+    "graft_layers": "11,23,35",
+    "stage": "stage_e",
+    "num_cols": 4,
+    "inner_steps": "1,1,2,2",
+    "d_b": 512,
+    "b_heads": 8,
+    "b_ff": 1408,
+    "d_lat": 96,
+    "window_size": 2048,
+    "expand_from": "/content/ckpts/qwen4_stageD_math_k16.pt",
+    "resume_from": "",
+    "skip_train_rows": 0,
+    "shuffle_buffer": 5000,
+    "eval_every": 125,
+    "save_every": 125,
+    "add_cols": 4,
+    "freeze_old_cols": true,
+    "stage_a_replay": 0.25,
+    "steps": 250,
+    "warmup_steps": 30,
+    "batch_size": 16,
+    "hf_batch_size": 2,
+    "grad_accum": 4,
+    "eval_batch_size": 16,
+    "eval_samples": 128,
+    "hf_val_samples": 24,
+    "max_seq_len": 768,
+    "lr": 0.0003,
+    "bal_weight": 0.01,
+    "ortho_weight": 0.02,
+    "train_min_loops": 2,
+    "train_max_loops": 6,
+    "eval_loops": "1,2,4,6,8",
+    "procedural_only": false,
+    "eval_hf": true,
+    "eval_fable": false,
+    "eval_all_lobes": false,
+    "eval_frozen_base": true,
+    "copy_to_drive": "[backup path redacted]",
+    "tick_ckpt": true,
+    "backbone_ckpt": false,
+    "seed": 42,
+    "log_every": 25,
+    "save_ckpt": "/content/ckpts/qwen4_stageE_agentic_k20.pt",
+    "save_json": "/content/ckpts/qwen4_stageE_agentic_metrics.json"
+  },
+  "total_hub_params": 479400267,
+  "frozen_base": {
+    "state_id": {
+      "loss": 6.388598918914795,
+      "ppl": 595.0223208733163,
+      "exact_acc": 0.0
+    },
+    "state_ood": {
+      "loss": 6.545010030269623,
+      "ppl": 695.7636576116636,
+      "exact_acc": 0.0
+    },
+    "dag_id": {
+      "loss": 7.697717189788818,
+      "ppl": 2203.312502261808,
+      "exact_acc": 0.0
+    },
+    "dag_ood": {
+      "loss": 7.39251583814621,
+      "ppl": 1623.7861615772345,
+      "exact_acc": 0.0
+    },
+    "kimi_val": {
+      "loss": 0.9292284746964773,
+      "ppl": 2.532554493796287,
+      "exact_acc": 0.0
+    },
+    "code_val": {
+      "loss": 0.9258421659469604,
+      "ppl": 2.5239929864901605,
+      "exact_acc": 0.0
+    },
+    "fable_val": {
+      "loss": 1.2288467238346736,
+      "ppl": 3.417286188131151,
+      "exact_acc": 0.0
+    },
+    "math_val": {
+      "loss": 0.5177733277281126,
+      "ppl": 1.6782864920824616,
+      "exact_acc": 0.0
+    },
+    "agentic_val": {
+      "loss": 1.0663752208153408,
+      "ppl": 2.904831022550523,
+      "exact_acc": 0.0
+    }
+  },
+  "step0_expanded": {
+    "state_id": {
+      "loss": 0.11290370626375079,
+      "ppl": 1.1195241245972563,
+      "exact_acc": 0.9140625
+    },
+    "state_ood": {
+      "loss": 0.6403364762663841,
+      "ppl": 1.8971191074787839,
+      "exact_acc": 0.53125
+    },
+    "dag_id": {
+      "loss": 1.088745892047882,
+      "ppl": 2.9705463497688616,
+      "exact_acc": 0.1640625
+    },
+    "dag_ood": {
+      "loss": 1.0867965817451477,
+      "ppl": 2.9647614732559866,
+      "exact_acc": 0.109375
+    },
+    "kimi_val": {
+      "loss": 0.5611074368158976,
+      "ppl": 1.7526123333985522,
+      "exact_acc": 0.0
+    },
+    "code_val": {
+      "loss": 0.7763753632704417,
+      "ppl": 2.173579533784016,
+      "exact_acc": 0.0
+    },
+    "fable_val": {
+      "loss": 1.0305037448803585,
+      "ppl": 2.802477212730239,
+      "exact_acc": 0.0
+    },
+    "math_val": {
+      "loss": 0.40913614879051846,
+      "ppl": 1.5055166808078906,
+      "exact_acc": 0.0
+    },
+    "agentic_val": {
+      "loss": 0.9277546629309654,
+      "ppl": 2.528824734343336,
+      "exact_acc": 0.0
+    }
+  },
+  "scaling": {
+    "1": {
+      "state_id": {
+        "loss": 0.1375169800594449,
+        "ppl": 1.1474211890866586,
+        "exact_acc": 0.921875
+      },
+      "state_ood": {
+        "loss": 0.6080685816705227,
+        "ppl": 1.8368801863861879,
+        "exact_acc": 0.6015625
+      },
+      "dag_id": {
+        "loss": 1.1365333646535873,
+        "ppl": 3.115947765823898,
+        "exact_acc": 0.1171875
+      },
+      "dag_ood": {
+        "loss": 1.1049126386642456,
+        "ppl": 3.018960716845061,
+        "exact_acc": 0.09375
+      }
+    },
+    "2": {
+      "state_id": {
+        "loss": 0.12568984273821115,
+        "ppl": 1.1339304169835442,
+        "exact_acc": 0.9140625
+      },
+      "state_ood": {
+        "loss": 0.6255405396223068,
+        "ppl": 1.8692560913805452,
+        "exact_acc": 0.5625
+      },
+      "dag_id": {
+        "loss": 1.1075002998113632,
+        "ppl": 3.0267828803862957,
+        "exact_acc": 0.1484375
+      },
+      "dag_ood": {
+        "loss": 1.102155715227127,
+        "ppl": 3.010649135749846,
+        "exact_acc": 0.109375
+      }
+    },
+    "4": {
+      "state_id": {
+        "loss": 0.11223439173772931,
+        "ppl": 1.1187750615457863,
+        "exact_acc": 0.90625
+      },
+      "state_ood": {
+        "loss": 0.6238591000437737,
+        "ppl": 1.8661156911425985,
+        "exact_acc": 0.5625
+      },
+      "dag_id": {
+        "loss": 1.0892666205763817,
+        "ppl": 2.9720936008123338,
+        "exact_acc": 0.1875
+      },
+      "dag_ood": {
+        "loss": 1.0732019692659378,
+        "ppl": 2.924729416618914,
+        "exact_acc": 0.15625
+      }
+    },
+    "6": {
+      "state_id": {
+        "loss": 0.11529253516346216,
+        "ppl": 1.1222016730092452,
+        "exact_acc": 0.9296875
+      },
+      "state_ood": {
+        "loss": 0.6401053257286549,
+        "ppl": 1.8966806380551275,
+        "exact_acc": 0.578125
+      },
+      "dag_id": {
+        "loss": 1.0916126072406769,
+        "ppl": 2.9790742778508945,
+        "exact_acc": 0.1796875
+      },
+      "dag_ood": {
+        "loss": 1.073870226740837,
+        "ppl": 2.92668454210448,
+        "exact_acc": 0.1640625
+      }
+    },
+    "8": {
+      "state_id": {
+        "loss": 0.11573808221146464,
+        "ppl": 1.122701778053808,
+        "exact_acc": 0.921875
+      },
+      "state_ood": {
+        "loss": 0.6228393614292145,
+        "ppl": 1.8642137108393024,
+        "exact_acc": 0.5625
+      },
+      "dag_id": {
+        "loss": 1.088979423046112,
+        "ppl": 2.971240145431455,
+        "exact_acc": 0.171875
+      },
+      "dag_ood": {
+        "loss": 1.070619210600853,
+        "ppl": 2.9171852928942523,
+        "exact_acc": 0.1484375
+      }
+    }
+  },
+  "hf_eval": {
+    "kimi_val": {
+      "loss": 0.5630581627289454,
+      "ppl": 1.7560345364977543,
+      "exact_acc": 0.041666666666666664
+    },
+    "code_val": {
+      "loss": 0.760570615530014,
+      "ppl": 2.1394967022955123,
+      "exact_acc": 0.0
+    },
+    "fable_val": {
+      "loss": 1.0340754340092342,
+      "ppl": 2.812504686975237,
+      "exact_acc": 0.0
+    },
+    "math_val": {
+      "loss": 0.4141969457268715,
+      "ppl": 1.5131551069728908,
+      "exact_acc": 0.0
+    },
+    "agentic_val": {
+      "loss": 0.7434057891368866,
+      "ppl": 2.1030859985098607,
+      "exact_acc": 0.0
+    }
+  },
+  "lesions": {
+    "intact_state": {
+      "loss": 0.11223439173772931,
+      "ppl": 1.1187750615457863,
+      "exact_acc": 0.90625
+    },
+    "intact_dag": {
+      "loss": 1.0892666205763817,
+      "ppl": 2.9720936008123338,
+      "exact_acc": 0.1875
+    },
+    "lesion_stageA_Kimi": {
+      "state_id": {
+        "loss": 8.723068475723267,
+        "ppl": 6142.999843718023,
+        "exact_acc": 0.0
+      },
+      "dag_id": {
+        "loss": 7.817170858383179,
+        "ppl": 2482.8710682962105,
+        "exact_acc": 0.0
+      },
+      "kimi_val": {
+        "loss": 1.2593050797780354,
+        "ppl": 3.5229724517236156,
+        "exact_acc": 0.0
+      },
+      "code_val": {
+        "loss": 0.9044934312502543,
+        "ppl": 2.470680036703775,
+        "exact_acc": 0.0
+      },
+      "fable_val": {
+        "loss": 1.3948174019654591,
+        "ppl": 4.03423786146887,
+        "exact_acc": 0.0
+      },
+      "math_val": {
+        "loss": 0.5241625358661016,
+        "ppl": 1.689043742356719,
+        "exact_acc": 0.0
+      },
+      "agentic_val": {
+        "loss": 0.9546310355265936,
+        "ppl": 2.5977119426593127,
+        "exact_acc": 0.0
+      }
+    },
+    "lesion_stageB_Code": {
+      "state_id": {
+        "loss": 0.09904995420947671,
+        "ppl": 1.1041214536956654,
+        "exact_acc": 0.9375
+      },
+      "dag_id": {
+        "loss": 1.6497514992952347,
+        "ppl": 5.205686049782051,
+        "exact_acc": 0.046875
+      },
+      "kimi_val": {
+        "loss": 0.596425344546636,
+        "ppl": 1.8156169812890097,
+        "exact_acc": 0.08333333333333333
+      },
+      "code_val": {
+        "loss": 1.0471417903900146,
+        "ppl": 2.849495013656042,
+        "exact_acc": 0.0
+      },
+      "fable_val": {
+        "loss": 1.1054072429736455,
+        "ppl": 3.0204542771557565,
+        "exact_acc": 0.0
+      },
+      "math_val": {
+        "loss": 0.4938889642556508,
+        "ppl": 1.6386765990158954,
+        "exact_acc": 0.0
+      },
+      "agentic_val": {
+        "loss": 0.7942817757527033,
+        "ppl": 2.2128511026045894,
+        "exact_acc": 0.0
+      }
+    },
+    "lesion_stageC_Fable5": {
+      "state_id": {
+        "loss": 0.12966768397018313,
+        "ppl": 1.1384499952733222,
+        "exact_acc": 0.9296875
+      },
+      "dag_id": {
+        "loss": 1.1270856112241745,
+        "ppl": 3.086647687534568,
+        "exact_acc": 0.1484375
+      },
+      "kimi_val": {
+        "loss": 0.5999518086512884,
+        "ppl": 1.8220309921438214,
+        "exact_acc": 0.041666666666666664
+      },
+      "code_val": {
+        "loss": 0.7749627431233724,
+        "ppl": 2.1705112592068048,
+        "exact_acc": 0.0
+      },
+      "fable_val": {
+        "loss": 1.3968754410743713,
+        "ppl": 4.042549030184042,
+        "exact_acc": 0.0
+      },
+      "math_val": {
+        "loss": 0.44219259669383365,
+        "ppl": 1.5561154142590972,
+        "exact_acc": 0.0
+      },
+      "agentic_val": {
+        "loss": 0.832631749411424,
+        "ppl": 2.2993621293638387,
+        "exact_acc": 0.0
+      }
+    },
+    "lesion_stageD_Math": {
+      "state_id": {
+        "loss": 0.11183321243152022,
+        "ppl": 1.1183263221612874,
+        "exact_acc": 0.9453125
+      },
+      "dag_id": {
+        "loss": 1.0890663117170334,
+        "ppl": 2.9714983237549033,
+        "exact_acc": 0.1484375
+      },
+      "kimi_val": {
+        "loss": 0.5634596794843674,
+        "ppl": 1.7567397553563775,
+        "exact_acc": 0.0
+      },
+      "code_val": {
+        "loss": 0.7456246614456177,
+        "ppl": 2.1077576587869444,
+        "exact_acc": 0.0
+      },
+      "fable_val": {
+        "loss": 1.0334075291951497,
+        "ppl": 2.8106268287402574,
+        "exact_acc": 0.0
+      },
+      "math_val": {
+        "loss": 0.49448999017477036,
+        "ppl": 1.639661782155603,
+        "exact_acc": 0.0
+      },
+      "agentic_val": {
+        "loss": 0.7474727258086205,
+        "ppl": 2.1116565321768133,
+        "exact_acc": 0.0
+      }
+    },
+    "lesion_stageE_Agentic": {
+      "state_id": {
+        "loss": 0.10780973685905337,
+        "ppl": 1.1138358033262863,
+        "exact_acc": 0.9375
+      },
+      "dag_id": {
+        "loss": 1.0835940390825272,
+        "ppl": 2.9552818856473677,
+        "exact_acc": 0.1875
+      },
+      "kimi_val": {
+        "loss": 0.5616136789321899,
+        "ppl": 1.7534998041938452,
+        "exact_acc": 0.0
+      },
+      "code_val": {
+        "loss": 0.7750099798043569,
+        "ppl": 2.1706137893763024,
+        "exact_acc": 0.0
+      },
+      "fable_val": {
+        "loss": 1.0304898470640182,
+        "ppl": 2.8024382646872854,
+        "exact_acc": 0.0
+      },
+      "math_val": {
+        "loss": 0.4090750589966774,
+        "ppl": 1.5054247119134447,
+        "exact_acc": 0.0
+      },
+      "agentic_val": {
+        "loss": 0.9285713856418928,
+        "ppl": 2.5308909265740374,
+        "exact_acc": 0.0
+      }
+    }
+  }
+}

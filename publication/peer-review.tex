@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{charter,helvet,courier}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage[margin=0.84in,top=0.69in,bottom=0.75in]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{122C36}
+\definecolor{accent}{HTML}{12665E}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\newcommand{\pagehead}[2]{\textsf{\small\bfseries\color{accent}#1}\par
+{\sffamily\LARGE\bfseries\color{ink}#2}\par\medskip}
+\newcommand{\topic}[1]{\par\smallskip\textsf{\bfseries\color{ink}#1}\par\vspace{-3pt}}
+\newcommand{\src}[1]{\par{\small\raggedright\color{ink}\textit{Evidence.} #1\par}}
+\newcommand{\field}[1]{\nolinkurl{#1}}
+\newcommand{\stat}[1]{\textbf{#1}}
+\hypersetup{pdftitle={Independent evidence review of Cortical-Column Looped Transformers},pdfauthor={Codex AI peer-review subagent}}
+\begin{document}
+\pagehead{RESEARCH REVIEW \hfill 5 DECEMBER 2026}{Independent evidence review of cortical looping}
+\textbf{Reviewer} \quad Codex AI peer-review subagent\par
+\textbf{Recommendation} \quad Major revision for a general capability claim
+
+The strongest result is a parameter-matched comparison on a hard, procedurally generated Sudoku set. The four-branch model solved 179 of 256 boards at its best measured tick count. The single-stream model solved 55 at its own best tick count. The gap persists at a pair of lower-cost operating points chosen using the repository's FLOP estimator. The measured batch times favor the single stream. Scope the result to the recorded generator, training schedules and checkpoints.
+
+The pretrained experiments show that new columns can be fitted alongside frozen ones and that a group's removal can affect its own and other tasks. Two multiple-choice comparisons improved and two declined. ARC-AGI-2 accuracy, stream loss and one example of generated text answer different questions. Improvements in the first two stages' specialist tasks do not establish an across-the-board gain for an eight-lobe model.
+
+\topic{Independent checks and scope}
+I extracted results directly from the experiment JSON, read the scoring and masking code, regenerated the deterministic evaluation Sudoku pools and reapplied selected formatters to public datasets. I also checked the accompanying manuscript's principal numerical claims and routing description against these records. The review uses saved aggregates. The reviewed repository contained no per-example paired predictions or checkpoint weights for rerunning inference. The training runs and remote checkpoint backups were outside this audit.
+
+\topic{Results that should lead the paper}
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}X@{}}
+\toprule
+Test & Interpretation of the archived comparison\\\midrule
+Hard 9$\times$9 Sudoku & Four-branch 69.92\%, single-stream 21.48\%, fixed-depth 19.14\% peak exact solves. The 10,000-step run supports a substantial advantage on these boards.\\[4pt]
+Noisy multiview & Peak OOD cell accuracy was 84.57\% for four branches, 77.17\% for a single stream and 90.4\% for fixed depth. The fixed-depth trainer drew a fresh batch on every step.\\[4pt]
+8B state tracking & At four ticks the cortical sidecar solved 80/128 in distribution and 40/128 at greater depth. The single-stream sidecar solved 71/128 and 37/128.\\[4pt]
+Eight-lobe graft & Candidate-choice accuracy on SpartQA rose from 34.38\% to 62.50\%. On ARC-Challenge it fell from 96.09\% to 94.53\%. Stop-token scoring, candidate ranking and token loss each have a distinct interpretation.\\
+\bottomrule
+\end{tabularx}
+
+\src{Run paths below start at \field{runs/}. The scratch rows use \field{exp9_sudoku9_converged} and \field{exp5_multiview_base}, each under \field{results} $\rightarrow$ architecture $\rightarrow$ \field{scaling} $\rightarrow$ tick $\rightarrow$ \field{test_ood}. The 8B row uses \field{exp11_stage2_llama8b_statetrack/stage2_results.json}. The final row uses \field{qwen4_stageH_fair_mcq_compare.json} under \field{exp12_qwen4_35b_blackwell/}.}
+
+\newpage
+\pagehead{SYNTHETIC EXPERIMENTS}{What the parameter-matched comparisons establish}
+\topic{Compute, elapsed time and generalization}
+Experiment 9 used seed 42, 256 OOD boards and 11.90M, 11.96M and 11.96M parameters for cortical, single-stream and fixed-depth models, respectively. At six ticks, cortical solved 115 boards (44.92\%) at about 11.8 estimated GFLOPs per board. At twelve ticks the single stream solved 55 (21.48\%) at 13.1 GFLOPs. The corresponding recorded times were 79.7 and 36.5 ms per 256-board evaluation batch. At their accuracy peaks the times were 180.2 and 36.5 ms. Logged training time including periodic evaluation was 855 and 332 seconds. Accuracy and estimated multiply-add counts support a trade-off curve. Timings make a claim of universal efficiency untenable.
+
+The code selects checkpoint weights using ID exact accuracy, then cell accuracy and loss. It repeatedly evaluates the same OOD boards during development and sweeps tick counts on them. Accuracy falls for both recurrent models beyond their best tick. Treat the peak as retrospective. Register the tick or FLOP budget on a validation pool before evaluating independent seeds and a new held-out pool. Report paired per-board predictions for inference about model differences and variation across training seeds for inference about the method.
+
+\src{\field{train.py}, lines 250--286, 373--391 and 401--415. \field{profiler.py}, lines 29--39, 63--74 and 151--179. Experiment 9 fields \field{params}, \field{train_seconds}, \field{scaling}.}
+
+\topic{The 6$\times$6 ablation needs a numerical correction}
+At $T=8$ the archived exact solves are full 233/256 (91.02\%), no lateral mixer 213/256 (83.20\%), reset branch state 210/256 (82.03\%) and all columns at one inner step 194/256 (75.78\%). The dossier's homogeneous-branch peak of 87.11\% conflicts with the homogeneous run, whose highest OOD score is 75.78\%. Equalizing branches at one tick reduces total inner block applications from six to four. Removing the mixer also removes approximately 0.33M parameters. The reset condition retains prior-tick lateral context. These runs motivate a matched-work study of loop heterogeneity and a full-state reset control. Full-model checkpoints were evaluated every 800 steps, ablations every 1,000.
+
+The generator removes clues only while uniqueness holds. Replaying the recorded seeds yielded 9--12 clues on the 6$\times$6 OOD set, although targets spanned 8--12, and 23--30 on the 9$\times$9 set. In 109 and 36 boards, respectively, the generator stopped above the requested target. Randomized minimum-remaining-values search and symmetry augmentation fix a specific sampling distribution. Distinct split seeds provide procedural separation. Canonical-family overlap and uniform coverage of valid grids were unmeasured.
+
+\src{\field{exp4_sudoku6_cclt_v4}, \field{exp7a_no_lateral}, \field{exp7b_stateless}, \field{exp7c_homog_1111}. \field{tasks.py}, lines 60--115, 182--206, 285--305 and 480--508. \field{models.py}, lines 1568--1584. The comparable 4,000-step 6$\times$6 fixed and single-stream baseline figures are dossier-only in this tree.}
+
+\topic{The 8B graft has a useful comparator and a small OOD difference}
+The 800-step state tracker uses an 8B community Llama-derived checkpoint and sidecars with 20.43M and 20.46M trainable parameters. At $T=4$ the OOD advantage amounts to three additional correct responses. Across all ticks, the cortical ID maximum is 80/128 at $T=4,6$ and its OOD maximum is 43/128 at $T=1,8$. The earlier modular-arithmetic run achieved at most 7/128 OOD for either sidecar. The frozen model's zero exact score on the logged protocols includes the end-of-sequence requirement. Report an answer-only baseline before attributing that zero to a lack of reasoning.
+
+\src{\field{exp10_stage2_llama8b} and \field{exp11_stage2_llama8b_statetrack}. \field{stage2_graft.py}, lines 374--381, 425--439 and 479--510.}
+
+\newpage
+\pagehead{PRETRAINED GROWTH}{What freezing and lesioning establish}
+The repository implements three causal sidecars at layers 11, 23 and 35 of its Qwen backbone. Growth adds four columns to each sidecar at each stage. The eight-lobe checkpoint is reported with 767,036,739 total sidecar parameters. Frozen slices and post-update restoration can preserve old weights. New writes can still change the residual stream that later hubs read. New output projections are initialized with standard deviation $10^{-4}$, so expansion itself permits a small perturbation. The first lateral block uses a finite Sinkhorn iteration. Later groups use row-softmax over earlier and current groups. The whole expanded matrix has no exact doubly-stochastic or spectral-norm-one guarantee.
+
+\topic{A direct test of selectivity}
+At Stage H, I compared each single-lobe removal with the intact eight-lobe model at $T=4$. For one stream introduced at each stage, the table gives the increase in mean response loss from removing that stream's own lobe. The final column identifies the largest increase among all eight removals for the same stream.
+\begin{center}
+\begin{tabular}{@{}llrrl@{}}\toprule
+Lobe & Stream & Own removal & Largest increase & Lobe responsible\\\midrule
+A & Kimi & 0.544 & 0.544 & A\\
+B & OpenCodeReasoning & 0.278 & 0.278 & B\\
+C & FABLE.5 & 0.412 & 0.412 & C\\
+D & OpenR1-Math & 0.084 & 0.095 & A\\
+E & Hermes tool use & 0.203 & 0.216 & A\\
+F & StepGame & 6.971 & 8.246 & A\\
+G & Word2Vec analogy & 2.369 & 8.724 & A\\
+H & RE-ARC & 0.598 & 0.598 & H\\\bottomrule
+\end{tabular}
+\end{center}
+All eight matched removals hurt their associated stream. Four have the largest effect on their own stream. Removing F also reduces procedural analogy exact accuracy from 72/128 to 11/128. Whole-lobe removal changes both direct residual writes and messages to other columns. The 61-response drop establishes a dependency of the output on F in this checkpoint. Identifying a lateral mechanism requires selectively blocking F-to-G messages while retaining F's other messages and writes. A matched mask on unrelated edges would test selectivity.
+
+\topic{Retention needs a longitudinal control}
+At four ticks, Stage A StateTrack ID accuracy was 92.19\% and Stage H recorded 86.72\%. Retention depends on the target, stage and budget. Old tasks recur during training. Stage H used 35\% previous-stage replay on average by sampling policy. A flat adapter receiving the same data, new parameters, replay and updates would distinguish the effect of the proposed routing and freezing schedule from ordinary cumulative adaptation. Comparing shuffled and unshuffled stages also requires identical validation IDs and token limits.
+
+\src{All Stage H losses use \field{qwen4_stageH_arc_metrics.json}, \field{hf_eval} and \field{lesions.lesion_stage*}. The procedural-analogy comparison uses \field{lesions.intact_analogy} and \field{lesions.lesion_stageF_Rotation.analogy_id}. The retention comparison uses \field{scaling.4.state_id} in the A and H files. See \field{qwen4_cortical_grow.py}, lines 204--278, 344--346, 550--565, 700--735 and 1783--1788.}
+
+\newpage
+\pagehead{EVALUATION VALIDITY}{Scores, splits and the evidence required next}
+\topic{Candidate-choice scores depend on which questions were sampled}
+The saved Stage H candidate-ranking audit compares frozen and eight-lobe scores on SpartQA (34.38\% to 62.50\%), the BIG-Bench analogy mixture (66.67\% to 76.19\%), ARC-Challenge (96.09\% to 94.53\%) and 3D chirality (54.69\% to 50.00\%). The audit file retains only summary scores. Release the candidate scorer, prompt templates, choice order, test IDs and per-option likelihoods. The separate Stage F SpartQA peak of 78.91\% uses the answer-plus-stop exact metric. Its improvement over a frozen candidate-ranking baseline cannot be read as a same-protocol gain.
+
+I checked the public validation data using the repository's selectors. The first 128 SpartQA rows contain 65 distinct stories. The modal answer position C answers 62/128 (48.44\%). None of the 128 stories literally matched the first 4,000 training rows. Report a story-clustered uncertainty estimate and randomize answer order. The selected BIG-Bench mixture contained 42 eligible examples from each of three configurations, each with one maximum-scoring candidate on this snapshot. Its result averages several tasks, including metaphor classification. No explicit prompt formatter copied the gold index or held-out Word2Vec target into the query. Word2Vec rows reuse component word pairs across analogies, so a row split alone cannot demonstrate generalization to unfamiliar pairs.
+
+\src{\field{qwen4_cortical_grow.py}, lines 1043--1100, 1627--1661 and 1677--1686. Reviewed public snapshots of \href{https://huggingface.co/datasets/tasksource/spartqa-mchoice/tree/d29ba456044649c3}{SpartQA}, \href{https://huggingface.co/datasets/tasksource/bigbench/tree/b8ee34693560a13a}{BIG-Bench} and \href{https://huggingface.co/datasets/tomasmcz/word2vec_analogy/tree/3fc0666c45d46d03}{Word2Vec}. Training did not pin dataset revisions. The reconstructions describe the inspected snapshots.}
+
+\topic{ARC-AGI-2 exposes a reversal of the baseline comparison}
+Stage H RE-ARC loss fell from 0.8211 at step zero to 0.2290. The frozen model scored 0.7879. On ARC-AGI-2 the same models scored 0.7750, 0.3529 and \textbf{0.2137}, respectively. The frozen model has the lowest loss there. On both streams all three logged exact accuracies are zero. The curated live example shows an all-zero greedy output from frozen and eight-lobe models. That example cannot determine a suite-level decoding rate or explain all of its loss.
+
+The raw ARC formatter takes the first test case per task and drops long prompt--answer pairs. Reapplying its 3,200-character ceiling to all 120 rows of the public ARC-AGI-2 test split retained 20 tasks. The configuration requested up to 24. On this reconstruction, 1,180 of 2,945 output cells were zero (40.1\%). The collator also retains the prompt tail and can truncate targets. Its loss aggregates batch token means weighted by example count, so the statistic depends on batch composition. Score generated complete grids and separately report exact dimensions, non-background correctness and a constant-fill baseline. Archive the retained task IDs and token counts.
+
+\src{\field{qwen4_stageH_arc_metrics.json}, \field{frozen_base}, \field{step0_expanded}, \field{hf_eval}. \field{qwen4_cortical_grow.py}, lines 1084--1100, 1160--1162, 1247--1278, 1382--1412 and 1662--1676. Inspected \href{https://huggingface.co/datasets/zhmz90/arc-agi-2/tree/7c9bee1b8bf066ec}{ARC-AGI-2 data snapshot}.}
+
+\topic{Priority for replication}
+Publish immutable data and model revisions, run commands and paired predictions. Hold out data by story, analogy family, project or transformation as appropriate. Stream restarts change shuffle seeds and skip a count of rows, which can reintroduce reserved examples. Track held-out IDs across epochs and stages. Repeat the high-value Sudoku and pretrained comparisons across seeds, with fixed evaluation budgets, matched-control training and a prospectively reserved test suite.
+
+\src{\field{qwen4_cortical_grow.py}, lines 1193--1244.}
+\end{document}

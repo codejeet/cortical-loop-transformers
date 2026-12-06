@@ -1,0 +1,396 @@
+{
+  "config": {
+    "arch": "cclt_v4",
+    "task": "sudoku6",
+    "size": "base",
+    "steps": 4000,
+    "batch_size": 128,
+    "lr": 0.0003,
+    "weight_decay": 0.05,
+    "warmup_steps": 200,
+    "grad_clip": 1.0,
+    "train_mode": "segments",
+    "segments": 4,
+    "segments_max": 4,
+    "ticks_per_seg": 2,
+    "no_lateral": true,
+    "stateless_branches": false,
+    "train_loops_min": 4,
+    "train_loops_max": 8,
+    "bptt_steps": 8,
+    "aux_weight": 0.15,
+    "div_weight": 0.02,
+    "bal_weight": 0.005,
+    "pc_weight": 0.02,
+    "halt_weight": 0.01,
+    "inner_steps": "1,1,2,2",
+    "eval_loops": "2,4,6,8,16,32,64",
+    "train_samples": 65536,
+    "train_pool": 512,
+    "eval_samples": 256,
+    "eval_every": 1000,
+    "num_workers": 2,
+    "seed": 42,
+    "bf16": true,
+    "compile": false,
+    "save_dir": "runs/exp7a_no_lateral",
+    "save_ckpt": false
+  },
+  "results": {
+    "cclt_v4": {
+      "arch": "cclt_v4",
+      "params": 11561363,
+      "train_seconds": 198.7511702269985,
+      "best_val_cell_acc": 0.9996088402112263,
+      "scaling": {
+        "2": {
+          "val_id": {
+            "loss": 0.03795698843896389,
+            "cell_acc": 0.9796596909837668,
+            "exact_match": 0.8359375,
+            "ms_per_batch": 21.814891500980593,
+            "row_viol": 0.19140625,
+            "col_viol": 0.23046875,
+            "box_viol": 0.1171875
+          },
+          "test_ood": {
+            "loss": 0.28616973757743835,
+            "cell_acc": 0.8547140649149922,
+            "exact_match": 0.15234375,
+            "ms_per_batch": 21.39115650061285,
+            "row_viol": 1.7265625,
+            "col_viol": 2.0625,
+            "box_viol": 1.3125
+          }
+        },
+        "4": {
+          "val_id": {
+            "loss": 0.004925374174490571,
+            "cell_acc": 0.997261881478584,
+            "exact_match": 0.97265625,
+            "ms_per_batch": 36.55121500196401,
+            "row_viol": 0.0390625,
+            "col_viol": 0.02734375,
+            "box_viol": 0.01953125
+          },
+          "test_ood": {
+            "loss": 0.15572986751794815,
+            "cell_acc": 0.9364760432766616,
+            "exact_match": 0.5546875,
+            "ms_per_batch": 36.685226499685086,
+            "row_viol": 0.625,
+            "col_viol": 0.8203125,
+            "box_viol": 0.44921875
+          }
+        },
+        "6": {
+          "val_id": {
+            "loss": 0.0006103361956775188,
+            "cell_acc": 0.9998044201056131,
+            "exact_match": 0.99609375,
+            "ms_per_batch": 51.753844003542326,
+            "row_viol": 0.00390625,
+            "col_viol": 0.00390625,
+            "box_viol": 0.00390625
+          },
+          "test_ood": {
+            "loss": 0.09748813882470131,
+            "cell_acc": 0.9669242658423493,
+            "exact_match": 0.77734375,
+            "ms_per_batch": 51.7155970010208,
+            "row_viol": 0.2734375,
+            "col_viol": 0.34375,
+            "box_viol": 0.1875
+          }
+        },
+        "8": {
+          "val_id": {
+            "loss": 0.0006003380403853953,
+            "cell_acc": 0.9996088402112263,
+            "exact_match": 0.9921875,
+            "ms_per_batch": 67.13837049755966,
+            "row_viol": 0.0078125,
+            "col_viol": 0.0078125,
+            "box_viol": 0.0078125
+          },
+          "test_ood": {
+            "loss": 0.08335204422473907,
+            "cell_acc": 0.973724884080371,
+            "exact_match": 0.83203125,
+            "ms_per_batch": 66.95054900046671,
+            "row_viol": 0.2578125,
+            "col_viol": 0.2890625,
+            "box_viol": 0.1875
+          }
+        },
+        "16": {
+          "val_id": {
+            "loss": 0.004469094565138221,
+            "cell_acc": 0.9982397809505182,
+            "exact_match": 0.96875,
+            "ms_per_batch": 127.59140549314907,
+            "row_viol": 0.03515625,
+            "col_viol": 0.03125,
+            "box_viol": 0.03125
+          },
+          "test_ood": {
+            "loss": 0.12260224670171738,
+            "cell_acc": 0.962596599690881,
+            "exact_match": 0.71875,
+            "ms_per_batch": 126.93140050396323,
+            "row_viol": 0.61328125,
+            "col_viol": 0.59375,
+            "box_viol": 0.53515625
+          }
+        },
+        "32": {
+          "val_id": {
+            "loss": 0.06037072092294693,
+            "cell_acc": 0.9777038920398983,
+            "exact_match": 0.66015625,
+            "ms_per_batch": 248.0295360001037,
+            "row_viol": 0.4453125,
+            "col_viol": 0.4375,
+            "box_viol": 0.4453125
+          },
+          "test_ood": {
+            "loss": 0.35054074227809906,
+            "cell_acc": 0.9047913446676971,
+            "exact_match": 0.203125,
+            "ms_per_batch": 247.50607749592746,
+            "row_viol": 1.94921875,
+            "col_viol": 1.9765625,
+            "box_viol": 1.81640625
+          }
+        },
+        "64": {
+          "val_id": {
+            "loss": 0.18841204047203064,
+            "cell_acc": 0.9383923332681401,
+            "exact_match": 0.359375,
+            "ms_per_batch": 490.8211675065104,
+            "row_viol": 1.1796875,
+            "col_viol": 1.21875,
+            "box_viol": 1.16015625
+          },
+          "test_ood": {
+            "loss": 0.6332405209541321,
+            "cell_acc": 0.8273570324574961,
+            "exact_match": 0.046875,
+            "ms_per_batch": 490.9748065038002,
+            "row_viol": 3.69140625,
+            "col_viol": 3.7421875,
+            "box_viol": 3.4375
+          }
+        }
+      },
+      "lesion_study": {
+        "eval_T": 16,
+        "results": {
+          "intact": {
+            "loss": 0.12260224670171738,
+            "cell_acc": 0.962596599690881,
+            "exact_match": 0.71875,
+            "ms_per_batch": 148.21179150021635,
+            "row_viol": 0.61328125,
+            "col_viol": 0.59375,
+            "box_viol": 0.53515625,
+            "diagnostics": {
+              "mean_gates": [
+                0.31731775403022766,
+                0.2907590866088867,
+                0.18466395139694214,
+                0.20727688074111938
+              ],
+              "gate_entropy": 1.2477712631225586,
+              "lateral_attn": [
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "col_cos_sim": [
+                [
+                  1.0,
+                  -0.154296875,
+                  0.01519775390625,
+                  0.02886962890625
+                ],
+                [
+                  -0.154296875,
+                  1.0,
+                  -0.09423828125,
+                  -0.1376953125
+                ],
+                [
+                  0.01519775390625,
+                  -0.09423828125,
+                  1.0,
+                  0.18212890625
+                ],
+                [
+                  0.02886962890625,
+                  -0.1376953125,
+                  0.18212890625,
+                  1.0
+                ]
+              ],
+              "infiloop_gamma": 0.49886471033096313
+            }
+          },
+          "lesion_col_0": {
+            "loss": 1.1543320417404175,
+            "cell_acc": 0.7097372488408037,
+            "exact_match": 0.01171875,
+            "ms_per_batch": 131.44794249819824,
+            "row_viol": 3.171875,
+            "col_viol": 4.40234375,
+            "box_viol": 3.09375
+          },
+          "lesion_col_1": {
+            "loss": 0.9435791373252869,
+            "cell_acc": 0.7689335394126738,
+            "exact_match": 0.0625,
+            "ms_per_batch": 131.59801450092345,
+            "row_viol": 3.5078125,
+            "col_viol": 2.88671875,
+            "box_viol": 2.80078125
+          },
+          "lesion_col_2": {
+            "loss": 0.19177047908306122,
+            "cell_acc": 0.9425038639876352,
+            "exact_match": 0.5234375,
+            "ms_per_batch": 131.7744290063274,
+            "row_viol": 1.15234375,
+            "col_viol": 1.1796875,
+            "box_viol": 0.9765625
+          },
+          "lesion_col_3": {
+            "loss": 0.49669425189495087,
+            "cell_acc": 0.860741885625966,
+            "exact_match": 0.2421875,
+            "ms_per_batch": 130.66255149897188,
+            "row_viol": 2.1015625,
+            "col_viol": 2.2734375,
+            "box_viol": 1.921875
+          },
+          "lesion_all_branches": {
+            "loss": 1.9217982292175293,
+            "cell_acc": 0.5897990726429675,
+            "exact_match": 0.0,
+            "ms_per_batch": 131.96115399478003,
+            "row_viol": 3.84765625,
+            "col_viol": 5.97265625,
+            "box_viol": 1.8359375
+          }
+        }
+      },
+      "history": [
+        {
+          "step": 1000,
+          "val_id": {
+            "loss": 0.08698587119579315,
+            "cell_acc": 0.9655779385879132,
+            "exact_match": 0.7578125,
+            "ms_per_batch": 112.67543450230733,
+            "row_viol": 0.3046875,
+            "col_viol": 0.31640625,
+            "box_viol": 0.15625
+          },
+          "test_ood": {
+            "loss": 0.4970654845237732,
+            "cell_acc": 0.7913446676970634,
+            "exact_match": 0.109375,
+            "ms_per_batch": 66.11427649477264,
+            "row_viol": 1.96875,
+            "col_viol": 2.23828125,
+            "box_viol": 1.26953125
+          }
+        },
+        {
+          "step": 2000,
+          "val_id": {
+            "loss": 0.0069642807357013226,
+            "cell_acc": 0.9970663015841972,
+            "exact_match": 0.96875,
+            "ms_per_batch": 64.76712050061906,
+            "row_viol": 0.03515625,
+            "col_viol": 0.05078125,
+            "box_viol": 0.04296875
+          },
+          "test_ood": {
+            "loss": 0.24979209899902344,
+            "cell_acc": 0.90370942812983,
+            "exact_match": 0.47265625,
+            "ms_per_batch": 66.82706199353561,
+            "row_viol": 0.98828125,
+            "col_viol": 0.98828125,
+            "box_viol": 0.64453125
+          }
+        },
+        {
+          "step": 3000,
+          "val_id": {
+            "loss": 0.0032046553678810596,
+            "cell_acc": 0.9984353608449051,
+            "exact_match": 0.984375,
+            "ms_per_batch": 66.50634899415309,
+            "row_viol": 0.01953125,
+            "col_viol": 0.0234375,
+            "box_viol": 0.01953125
+          },
+          "test_ood": {
+            "loss": 0.1339784786105156,
+            "cell_acc": 0.9564142194744977,
+            "exact_match": 0.71875,
+            "ms_per_batch": 65.86423750559334,
+            "row_viol": 0.40625,
+            "col_viol": 0.484375,
+            "box_viol": 0.32421875
+          }
+        },
+        {
+          "step": 4000,
+          "val_id": {
+            "loss": 0.0006003380403853953,
+            "cell_acc": 0.9996088402112263,
+            "exact_match": 0.9921875,
+            "ms_per_batch": 67.61025449668523,
+            "row_viol": 0.0078125,
+            "col_viol": 0.0078125,
+            "box_viol": 0.0078125
+          },
+          "test_ood": {
+            "loss": 0.08335204422473907,
+            "cell_acc": 0.973724884080371,
+            "exact_match": 0.83203125,
+            "ms_per_batch": 67.18321800144622,
+            "row_viol": 0.2578125,
+            "col_viol": 0.2890625,
+            "box_viol": 0.1875
+          }
+        }
+      ]
+    }
+  }
+}

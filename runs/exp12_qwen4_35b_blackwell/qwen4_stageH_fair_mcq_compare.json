@@ -1,0 +1,14 @@
+{
+  "frozen_base": {
+    "ARC-Challenge": 0.9609375,
+    "SpartQA": 0.34375,
+    "BIG-Bench-Analogy": 0.6666666666666666,
+    "3D-Chiral-Rotation": 0.546875
+  },
+  "cortical_k32_T4": {
+    "ARC-Challenge": 0.9453125,
+    "SpartQA": 0.625,
+    "BIG-Bench-Analogy": 0.7619047619047619,
+    "3D-Chiral-Rotation": 0.5
+  }
+}

@@ -1,0 +1,5 @@
+My LLM got 19 more questions right when I turned part of it off.
+
+I gave a frozen model eight “lobes.” With the grid lobe off, spatial QA jumped from 80/128 to 99/128.
+
+Different switch, same model. With the spatial lobe off, analogies crashed from 72/128 to 11/128.

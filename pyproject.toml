@@ -1,0 +1,8 @@
+[project]
+name = "cortical-loop-lab"
+version = "0.1.0"
+description = "Stage 1 iso-parameter benchmark comparing Standard, 1D Looped, and Cortical-Column Looped Transformers on zero-disk reasoning tasks."
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4.0",
+]

@@ -1,0 +1,409 @@
+{
+  "config": {
+    "model_id": "Qwen/Qwen4-35B-A3B-FP8",
+    "graft_layers": "11,23,35",
+    "stage": "stage_d",
+    "num_cols": 4,
+    "inner_steps": "1,1,2,2",
+    "d_b": 512,
+    "b_heads": 8,
+    "b_ff": 1408,
+    "d_lat": 96,
+    "window_size": 2048,
+    "expand_from": "/content/ckpts/qwen4_stageC_fable5_deep_shuffled_k12.pt",
+    "resume_from": "",
+    "skip_train_rows": 0,
+    "shuffle_buffer": 5000,
+    "eval_every": 125,
+    "save_every": 125,
+    "add_cols": 4,
+    "freeze_old_cols": true,
+    "stage_a_replay": 0.2,
+    "steps": 250,
+    "warmup_steps": 30,
+    "batch_size": 16,
+    "hf_batch_size": 2,
+    "grad_accum": 4,
+    "eval_batch_size": 16,
+    "eval_samples": 128,
+    "hf_val_samples": 24,
+    "max_seq_len": 768,
+    "lr": 0.0003,
+    "bal_weight": 0.01,
+    "ortho_weight": 0.02,
+    "train_min_loops": 2,
+    "train_max_loops": 6,
+    "eval_loops": "1,2,4,6,8",
+    "procedural_only": false,
+    "eval_hf": true,
+    "eval_fable": false,
+    "eval_all_lobes": false,
+    "eval_frozen_base": true,
+    "copy_to_drive": "[backup path redacted]",
+    "tick_ckpt": true,
+    "backbone_ckpt": false,
+    "seed": 42,
+    "log_every": 25,
+    "save_ckpt": "/content/ckpts/qwen4_stageD_math_k16.pt",
+    "save_json": "/content/ckpts/qwen4_stageD_math_metrics.json"
+  },
+  "total_hub_params": 383521443,
+  "frozen_base": {
+    "state_id": {
+      "loss": 6.388598918914795,
+      "ppl": 595.0223208733163,
+      "exact_acc": 0.0
+    },
+    "state_ood": {
+      "loss": 6.545010030269623,
+      "ppl": 695.7636576116636,
+      "exact_acc": 0.0
+    },
+    "dag_id": {
+      "loss": 7.697717189788818,
+      "ppl": 2203.312502261808,
+      "exact_acc": 0.0
+    },
+    "dag_ood": {
+      "loss": 7.39251583814621,
+      "ppl": 1623.7861615772345,
+      "exact_acc": 0.0
+    },
+    "kimi_val": {
+      "loss": 0.9292284746964773,
+      "ppl": 2.532554493796287,
+      "exact_acc": 0.0
+    },
+    "code_val": {
+      "loss": 0.9258421659469604,
+      "ppl": 2.5239929864901605,
+      "exact_acc": 0.0
+    },
+    "fable_val": {
+      "loss": 1.2288467238346736,
+      "ppl": 3.417286188131151,
+      "exact_acc": 0.0
+    },
+    "math_val": {
+      "loss": 0.5177733277281126,
+      "ppl": 1.6782864920824616,
+      "exact_acc": 0.0
+    }
+  },
+  "step0_expanded": {
+    "state_id": {
+      "loss": 0.1138449665158987,
+      "ppl": 1.1205783842455745,
+      "exact_acc": 0.9296875
+    },
+    "state_ood": {
+      "loss": 0.6357187107205391,
+      "ppl": 1.8883788519844984,
+      "exact_acc": 0.53125
+    },
+    "dag_id": {
+      "loss": 1.0898990333080292,
+      "ppl": 2.9739737851087145,
+      "exact_acc": 0.171875
+    },
+    "dag_ood": {
+      "loss": 1.074501559138298,
+      "ppl": 2.928532836255656,
+      "exact_acc": 0.1484375
+    },
+    "kimi_val": {
+      "loss": 0.5597609976927439,
+      "ppl": 1.7502541355263446,
+      "exact_acc": 0.0
+    },
+    "code_val": {
+      "loss": 0.7416099707285563,
+      "ppl": 2.09931262711842,
+      "exact_acc": 0.0
+    },
+    "fable_val": {
+      "loss": 1.0262226710716884,
+      "ppl": 2.790505245657534,
+      "exact_acc": 0.0
+    },
+    "math_val": {
+      "loss": 0.4746345927317937,
+      "ppl": 1.607426724750583,
+      "exact_acc": 0.0
+    }
+  },
+  "scaling": {
+    "1": {
+      "state_id": {
+        "loss": 0.11994929518550634,
+        "ppl": 1.1274396835100347,
+        "exact_acc": 0.9375
+      },
+      "state_ood": {
+        "loss": 0.6295014135539532,
+        "ppl": 1.8766746614159329,
+        "exact_acc": 0.5390625
+      },
+      "dag_id": {
+        "loss": 1.1199155151844025,
+        "ppl": 3.064595280588476,
+        "exact_acc": 0.1015625
+      },
+      "dag_ood": {
+        "loss": 1.1089994311332703,
+        "ppl": 3.031323828295074,
+        "exact_acc": 0.078125
+      }
+    },
+    "2": {
+      "state_id": {
+        "loss": 0.11663979850709438,
+        "ppl": 1.1237145931095056,
+        "exact_acc": 0.9296875
+      },
+      "state_ood": {
+        "loss": 0.6225872337818146,
+        "ppl": 1.8637437502696539,
+        "exact_acc": 0.5625
+      },
+      "dag_id": {
+        "loss": 1.1006238758563995,
+        "ppl": 3.006040835361368,
+        "exact_acc": 0.171875
+      },
+      "dag_ood": {
+        "loss": 1.1102569848299026,
+        "ppl": 3.035138278716456,
+        "exact_acc": 0.1171875
+      }
+    },
+    "4": {
+      "state_id": {
+        "loss": 0.10780973685905337,
+        "ppl": 1.1138358033262863,
+        "exact_acc": 0.9375
+      },
+      "state_ood": {
+        "loss": 0.64339579641819,
+        "ppl": 1.9029318892411637,
+        "exact_acc": 0.5859375
+      },
+      "dag_id": {
+        "loss": 1.0835940390825272,
+        "ppl": 2.9552818856473677,
+        "exact_acc": 0.1875
+      },
+      "dag_ood": {
+        "loss": 1.087327465415001,
+        "ppl": 2.9663358345715287,
+        "exact_acc": 0.109375
+      }
+    },
+    "6": {
+      "state_id": {
+        "loss": 0.11549674533307552,
+        "ppl": 1.1224308614037348,
+        "exact_acc": 0.9296875
+      },
+      "state_ood": {
+        "loss": 0.620520643889904,
+        "ppl": 1.8598961333666997,
+        "exact_acc": 0.5703125
+      },
+      "dag_id": {
+        "loss": 1.0892396718263626,
+        "ppl": 2.972013507684062,
+        "exact_acc": 0.1796875
+      },
+      "dag_ood": {
+        "loss": 1.0731308981776237,
+        "ppl": 2.9245215603026256,
+        "exact_acc": 0.1484375
+      }
+    },
+    "8": {
+      "state_id": {
+        "loss": 0.1084076832048595,
+        "ppl": 1.1145020165347401,
+        "exact_acc": 0.9453125
+      },
+      "state_ood": {
+        "loss": 0.6222876384854317,
+        "ppl": 1.8631854650424,
+        "exact_acc": 0.578125
+      },
+      "dag_id": {
+        "loss": 1.0860247015953064,
+        "ppl": 2.9624739156994777,
+        "exact_acc": 0.2109375
+      },
+      "dag_ood": {
+        "loss": 1.0690945759415627,
+        "ppl": 2.9127410398811158,
+        "exact_acc": 0.1640625
+      }
+    }
+  },
+  "hf_eval": {
+    "kimi_val": {
+      "loss": 0.5616136789321899,
+      "ppl": 1.7534998041938452,
+      "exact_acc": 0.0
+    },
+    "code_val": {
+      "loss": 0.7750099798043569,
+      "ppl": 2.1706137893763024,
+      "exact_acc": 0.0
+    },
+    "fable_val": {
+      "loss": 1.0304898470640182,
+      "ppl": 2.8024382646872854,
+      "exact_acc": 0.0
+    },
+    "math_val": {
+      "loss": 0.4090750589966774,
+      "ppl": 1.5054247119134447,
+      "exact_acc": 0.0
+    }
+  },
+  "lesions": {
+    "intact_state": {
+      "loss": 0.10780973685905337,
+      "ppl": 1.1138358033262863,
+      "exact_acc": 0.9375
+    },
+    "intact_dag": {
+      "loss": 1.0835940390825272,
+      "ppl": 2.9552818856473677,
+      "exact_acc": 0.1875
+    },
+    "lesion_stageA_Kimi": {
+      "state_id": {
+        "loss": 9.52065134048462,
+        "ppl": 13638.491623356857,
+        "exact_acc": 0.0
+      },
+      "dag_id": {
+        "loss": 7.944018721580505,
+        "ppl": 2818.665208566666,
+        "exact_acc": 0.0
+      },
+      "kimi_val": {
+        "loss": 1.141849120457967,
+        "ppl": 3.1325554854297977,
+        "exact_acc": 0.0
+      },
+      "code_val": {
+        "loss": 0.9383203486601511,
+        "ppl": 2.5556851512354393,
+        "exact_acc": 0.0
+      },
+      "fable_val": {
+        "loss": 1.3308795541524887,
+        "ppl": 3.7843704829468434,
+        "exact_acc": 0.0
+      },
+      "math_val": {
+        "loss": 0.5245123008886973,
+        "ppl": 1.6896346141065413,
+        "exact_acc": 0.0
+      }
+    },
+    "lesion_stageB_Code": {
+      "state_id": {
+        "loss": 0.11655932595022023,
+        "ppl": 1.1236241685613975,
+        "exact_acc": 0.9296875
+      },
+      "dag_id": {
+        "loss": 1.73090660572052,
+        "ppl": 5.645770076352299,
+        "exact_acc": 0.0859375
+      },
+      "kimi_val": {
+        "loss": 0.5933751513560613,
+        "ppl": 1.8100874361136026,
+        "exact_acc": 0.08333333333333333
+      },
+      "code_val": {
+        "loss": 1.0904227395852406,
+        "ppl": 2.9755316817527575,
+        "exact_acc": 0.0
+      },
+      "fable_val": {
+        "loss": 1.0993973662455876,
+        "ppl": 3.002356157494625,
+        "exact_acc": 0.0
+      },
+      "math_val": {
+        "loss": 0.50511467953523,
+        "ppl": 1.657175553686473,
+        "exact_acc": 0.0
+      }
+    },
+    "lesion_stageC_Fable5": {
+      "state_id": {
+        "loss": 0.12184586888179183,
+        "ppl": 1.1295799849360677,
+        "exact_acc": 0.90625
+      },
+      "dag_id": {
+        "loss": 1.1382452845573425,
+        "ppl": 3.1212865873368183,
+        "exact_acc": 0.1640625
+      },
+      "kimi_val": {
+        "loss": 0.5978934019804001,
+        "ppl": 1.8182843687551975,
+        "exact_acc": 0.041666666666666664
+      },
+      "code_val": {
+        "loss": 0.7691831688086191,
+        "ppl": 2.158002809658864,
+        "exact_acc": 0.0
+      },
+      "fable_val": {
+        "loss": 1.4230886201063793,
+        "ppl": 4.149918187141092,
+        "exact_acc": 0.0
+      },
+      "math_val": {
+        "loss": 0.4308429832259814,
+        "ppl": 1.5385539522116825,
+        "exact_acc": 0.0
+      }
+    },
+    "lesion_stageD_Math": {
+      "state_id": {
+        "loss": 0.11290432000532746,
+        "ppl": 1.1195248116959684,
+        "exact_acc": 0.921875
+      },
+      "dag_id": {
+        "loss": 1.090807020664215,
+        "ppl": 2.9766753420073684,
+        "exact_acc": 0.1484375
+      },
+      "kimi_val": {
+        "loss": 0.5603050937255224,
+        "ppl": 1.7512067009778804,
+        "exact_acc": 0.0
+      },
+      "code_val": {
+        "loss": 0.7418293257554373,
+        "ppl": 2.099773172405788,
+        "exact_acc": 0.0
+      },
+      "fable_val": {
+        "loss": 1.0267617106437683,
+        "ppl": 2.7920098438936027,
+        "exact_acc": 0.0
+      },
+      "math_val": {
+        "loss": 0.4738866711656253,
+        "ppl": 1.606224945111583,
+        "exact_acc": 0.0
+      }
+    }
+  }
+}

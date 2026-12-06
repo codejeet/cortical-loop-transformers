@@ -1,0 +1,153 @@
+% Compile twice with pdflatex from the publication directory. Figures are vector PDFs.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{charter,helvet,amsmath,amssymb,booktabs,graphicx,geometry,microtype,xcolor,caption,fancyhdr,hyperref}
+\geometry{left=.90in,right=.90in,top=.82in,bottom=.80in}
+\definecolor{ink}{HTML}{17363D}\definecolor{accent}{HTML}{006E67}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={Cortical Loop Transformers: A Novel Multi-Lobe Architecture for Large Language Models},pdfauthor={Cortical Loop Lab}}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=accent},labelsep=period}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily Cortical Loop Lab}\fancyhead[R]{\small\sffamily Recurrent architectures}\fancyfoot[R]{\sffamily\thepage}\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.29em}\setlength{\headheight}{14pt}
+\newcommand{\sect}[1]{\section*{\color{ink}\sffamily #1}}
+\newcommand{\subh}[1]{\par\smallskip{\sffamily\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\fig}[3]{\begin{center}\includegraphics[width=#2\linewidth]{figures/#1.pdf}\captionof{figure}{#3}\end{center}}
+\newcommand{\loc}[1]{\nolinkurl{#1}}
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\bfseries\color{accent} ARCHITECTURE AND EMPIRICAL STUDY}\par
+{\fontsize{25}{29}\selectfont\bfseries\color{ink} Cortical Loop Transformers:\par}
+{\Large A Novel Multi-Lobe Architecture for Large Language Models\par}
+\medskip {\sffamily Cortical Loop Lab \quad / \quad December 2026}\par
+\subh{Abstract}
+A recurrent transformer can revisit its hidden state before producing an answer. We study what changes when four independently parameterized branches carry their own states through those revisions, exchange information and write back to a shared residual stream. On 256 harder generated $9\times9$ Sudoku boards, the four-branch model solved 179 at its best evaluated depth. A parameter-matched single-loop model solved 55 at its best depth, and a fixed-depth model solved 49. At a lower estimated arithmetic cost than the peak single-loop setting, the branched model solved 115, with longer measured batch latency. We also examine a causal adapter on an 8B backbone and an expandable adapter on a frozen 35B mixture-of-experts backbone. The latter grew to eight four-column groups at each of three depths. Masking a spatial group reduced procedural analogy accuracy by 47.7 percentage points, while masking the newest grid group improved spatial question answering by 14.8 points. These observations support task-dependent contributions and interference. The experiments use single recorded training runs, and the final graft's token-loss gains on grids yielded zero exact answers on the evaluated slices.
+
+\sect{1\quad A place to keep a partial solution}
+Two cells can each look locally plausible while violating the same row constraint. Updating one shared representation forces competing evidence back into one state at each tick. CCLT-v4 gives several recurrent representations an opportunity to retain different evidence until they exchange it. ``Column'' denotes one separately parameterized branch. ``Lobe'' denotes a group of columns introduced together during expansion. The anatomical terminology describes the design inspiration.
+
+\fig{outer-tick}{.93}{One tick of the standalone model. Branches read the incoming shared state. The main path and gated branch contribution meet at the residual update. The lateral stage provides both branch memory and feedback for the following tick.}
+\newpage
+\sect{2\quad The recurrent update}
+Let $x$ be the fixed prelude output, $h$ the main state and $z_c$ the state of column $c$, each indexed by sequence position. The grid model uses a 384-wide trunk, four 256-wide branches, and noncausal self-attention. At initialization $h=x$, $z_c=W_{d,c}N(h)$ and $a_c=0$. Here $N$ denotes the appropriate learned RMS normalization and scalar coefficients below are learned. The input and update of the two-block trunk are
+\[
+ y=h+\eta W_a N(x), \qquad \Delta h=\lambda\,[F_2(F_1(y))-y].
+\]
+In parallel with that dependency path, each branch reads $u_c=W_{d,c}(N(h)+s_c N(x))$. Column $c$ applies its own block $B_c$ for $m_c$ local updates, with $(m_0,m_1,m_2,m_3)=(1,1,2,2)$. Each update is
+\[
+ v_c=z_c+\gamma_c u_c+\xi_c a_c,\qquad z_c\gets z_c+\alpha_c[B_c(v_c)-v_c].
+\]
+For each token separately, projected queries and keys from the resulting branch states give a $4\times4$ affinity matrix. A bounded learned diagonal bias favors self-retention. Ten alternating row and column normalizations in the Sinkhorn procedure yield $M$, an approximation to a doubly stochastic matrix. Writing $Z$ for the stack of local states and $U=MZ$, the next peer discrepancy and branch memory are
+\[
+ A^+=U-Z,\qquad Z^+=U+\rho\,\mathrm{SwiGLU}(N(U)).
+\]
+A small per-column network sees the normalized branch and incoming trunk states. A softmax across columns converts its outputs to gates $g_c$ for each token. The shared update is
+\[
+ h^+=h+\Delta h+\beta\sum_c g_c W_{u,c}N(z_c^+).
+\]
+The coda decodes $h$ after $T$ outer ticks. Weights persist across ticks within a column. Branch state persists for this input. Branch independence refers to separate weights and local updates. The lateral mixer deliberately couples the states. The reference implementation iterates through branches in Python.
+
+\subh{What the four columns actually read}
+At the last tick of the 16-tick harder Sudoku evaluation, each column retained 52.3--54.2\% of the recorded mean lateral weight on itself. The mean writeback gates were 22.0\%, 23.5\%, 18.9\% and 35.6\% for columns 0--3. Removing column 3 cut exact solutions from 179 to zero. Removing column 1 left 123. A gate is a coefficient on a vector, so its magnitude alone does not measure that vector's effect on predictions.
+
+\subh{Relationship to earlier work}
+Universal Transformers and recurrent-depth language models reuse blocks across depth \cite{ut,huginn}. Tiny Recursive Models use repeated supervised refinements on puzzle tasks \cite{trm}. CCLT combines a shared recurrent trunk with separately weighted, persistent side branches and a tokenwise mixer. The mixer adapts the constrained mixing idea of mHC \cite{mhc}. Progressive Networks previously used frozen columns with lateral inputs for transfer \cite{progressive}. Here the expansion happens inside recurrent adapters that contribute to a shared language-model residual. The comparisons below use local implementations of fixed-depth and single-loop baselines.
+\newpage
+\sect{3\quad Controlled puzzle experiments}
+Randomized backtracking generates complete 9-by-9 grids. Clue removal preserves uniqueness. Separate seeds generate the evaluation sets and 2,048 training boards, augmented with digit and grid symmetries. Target clue ranges are 32--42 for training and in-distribution (ID) validation, and 23--30 for the harder out-of-distribution (OOD) split. Here OOD means fewer clues under the same generator. Exact match requires every cell, including given clues, to match the reference.
+
+Each architecture ran for 10,000 AdamW updates at batch size 256. The recurrent models reuse a batch for four two-tick segments with gradients detached at segment boundaries. During the final quarter, the segment count can rise to six. The fixed-depth model draws a batch each update. Checkpoints are selected on ID validation. The harder split is also observed during training and used for the reported depth sweep. Peaks are retrospective (seed 42).
+
+\fig{puzzles}{.85}{Left, accuracy over the evaluated depths in experiment 9. The dotted reference is the fixed-depth model's single evaluation. Right, experiment 4 and three experiment 7 variants at a common depth. Each panel uses 256 harder boards per condition.}
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+Model & Parameters (M) & $T$ & Solved / 256 & GFLOPs / board & ms / batch\\\midrule
+Fixed depth & 11.964 & --- & 49 & 2.03 & 15.2\\
+Single loop, peak & 11.956 & 12 & 55 & 13.14 & 36.5\\
+CCLT-v4, lower budget & 11.895 & 6 & 115 & 11.79 & 79.7\\
+CCLT-v4, peak & 11.895 & 16 & 179 & 30.41 & 180.2\\\bottomrule
+\end{tabular}\captionof{table}{Forward arithmetic uses the repository estimate of two FLOPs per multiply--accumulate. Timings are recorded evaluation batches on an RTX 5090.}
+\end{center}
+At 16 ticks CCLT also solved 254/256 ID boards. Beyond its peak it solved 158 harder boards at 32 ticks and 118 at 64. Its six-tick setting used about 10\% fewer estimated FLOPs than the single-loop peak but took 2.18 times as long per batch. CCLT training took 855 s versus 332 s for the single loop. The FLOP estimate omits implementation overhead.
+
+On $6\times6$ boards the intact model solved 233/256 at eight ticks. Disabling lateral exchange gave 213, resetting branch memory each tick gave 210, and using one local update in every branch gave 194. Resetting state retains the previous lateral context. Removing the mixer reduces capacity, and uniform depth reduces compute.
+\newpage
+\sect{4\quad From an internal loop to a frozen LLM graft}
+On the four-view reconstruction task, the branched model reached 84.57\% harder-split cell accuracy versus 77.17\% for the single loop. The fixed-depth model reached 90.39\%. The fixed-depth model drew a fresh batch at every step, while the recurrent models reused four segments per batch. Branching therefore improved on the recurrent comparator in this setting, with a different ordering against the fixed-depth model.
+
+\subh{One middle-layer adapter}
+Experiment 11 attached a causal sidecar after decoder layer index 16 of a frozen, community-distributed Llama-family 8B checkpoint. The adapter reads the layer output, runs its internal ticks, then adds one gated residual. A four-register task asks for one register after five operations (ID) or eight (OOD). Both sidecars trained for 800 updates. At a common four ticks, the 20.43M-parameter CCLT sidecar scored 80/128 ID and 40/128 OOD, versus 71/128 and 37/128 for the 20.46M single loop. At twelve ticks the corresponding ID counts were 79 and 63. Frozen exact scores were zero under this answer-and-stop format. Exact scoring compares argmax predictions at all supervised positions in a teacher-forced forward pass, including the appended end token when retained. A separate modular-arithmetic run (experiment 10) yielded only single-digit exact percentages across its cortical depth sweep.
+
+\subh{Three hubs and eight stages of expansion}
+Experiment 12 used the logged backbone identifier \loc{Qwen/Qwen4-35B-A3B-FP8}. Hooks at zero-based layers 11, 23 and 35 each read the backbone's residual streams with learned per-column weights. Each causal branch is 512 wide with eight heads. Within a hub, the incoming layer output stays fixed during its $T$ ticks. Gates of the form $2\sigma(s_c)/4$ weight each projected branch independently. After the final tick, per-column stream weights distribute the residual back to the backbone. All three hubs have their own parameters.
+\fig{three-hubs}{.64}{Stage H topology. Each row is a hub attached after the indicated decoder layer. Each bundle A--H contains four independently weighted causal columns. The backbone carries each hub update to subsequent layers.}
+Each stage appends four columns per hub. From A to H the training mixtures add Kimi distillation and state tracking, code and modular arithmetic, FABLE.5, math, tool-use traces, spatial tasks, analogies, and ARC tasks. The founding block uses four log-domain Sinkhorn iterations. Each later row uses a softmax over its own and all preceding groups. Consequently, old rows assign zero direct weight to later columns within a hub. Frozen slices are restored after optimizer steps. New columns still change the shared residual and downstream inputs. The graft grew from 95.885M to 767.037M parameters and reached 96 columns across three hubs.
+\newpage
+\sect{The cortical inspiration}
+The starting point was a circuit design question. Can several populations receive a common input, exchange information locally and send an integrated signal onward? Figure 4 places the founding language-model hub beside selected pathways in mammalian sensory neocortex. Matching numerals mark the design analogies. Anatomical layer numbers refer to layers within cortical tissue. Decoder indices identify positions in the frozen transformer.
+
+\fig{cortical-comparison}{1}{Left, four separately weighted branches refine their state and exchange lateral messages. The LLM hub writes one gated update after its final tick. Right, a schematic of granular sensory cortex shows selected pathways for input, local exchange and deep output. The inset at far right is a detail of an 1899 drawing by Santiago Ram\'on y Cajal.}
+
+\subh{Following the matched pathways}
+\textbf{1\quad Distributed input.} Each model column has its own projection of the incoming residual streams. In granular sensory cortex, thalamic afferents provide a prominent input to layer IV, which distributes signals within local circuits.
+
+\textbf{2\quad Local exchange.} At each tick, the hub mixes column states and returns a projected lateral signal for the next update. Cortical neurons communicate through local recurrent connections. Inputs to apical dendrites offer an additional route for contextual modulation. The model computes its feedback from peer states.
+
+\textbf{3\quad Output.} Each column contributes a gated vector to the hub writeback. Some layer V pyramidal neurons send axons to subcortical targets. The analogy concerns the direction of information flow. Learned gates, normalized mixing weights and synchronous tick counts are implementation choices of the model.
+
+\medskip
+{\small \textit{Anatomical sources.} Bastos et al., \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3777738/}{\textit{Canonical Microcircuits for Predictive Coding}}. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC9012327/}{\textit{Neocortical Layer 1}} reviews inputs to apical tufts. The historical detail shows Golgi-stained infant cortex from Ram\'on y Cajal's \textit{Comparative Study of the Sensory Areas of the Human Cortex} (1899). \href{https://commons.wikimedia.org/wiki/File:Cajal_cortex_drawings.png}{Original plate and attribution}.}
+\newpage
+\sect{5\quad How the expanded lobes behave}
+The three-lobe stage C2 saved mixer weights for an intact state-tracking evaluation. Averaging the four receiving rows in group C, and summing the weights of the four source columns in each group, gives a spatially resolved view of the same checkpoint. At layer 11, C drew 40.1\% from A, 24.3\% from B and 35.6\% from C. At layer 23 the corresponding percentages were 39.5, 35.9 and 24.6. At layer 35 its own group carried 98.0\% of the mean mass. These diagnostics average over positions and evaluation examples for a particular task and the last internal tick.
+
+\subh{Measuring dependence by masking a trained group}
+At stage H the controller suppresses the same four indices at every hub and recomputes routing and outputs. Figure 5 reports the score change on the integrated checkpoint. Masking F reduced procedural analogy exact accuracy from 56.25\% to 8.59\%. Masking G reduced it to 15.62\%. Masking A eliminated exact responses across the seven displayed tasks. Conversely, masking H increased SpartQA exact accuracy from 62.50\% to 77.34\%. A clean change in behavior identifies dependence on that intervention. Direct lateral exchange, downstream residual changes and output-format effects are all available paths.
+\fig{lobe-lesions}{.96}{Eight-lobe masking experiment at $T=4$. Each number is masked minus intact exact accuracy in percentage points. Rust indicates a decrease, green an increase. The procedure uses teacher-forced answer-and-stop exact scoring.}
+\subh{Multiple-choice answer scoring}
+The archive also supplies a separate candidate log-probability comparison without the stop-token penalty. At stage H and four ticks, the frozen-to-grafted scores were 34.38\% to 62.50\% on SpartQA, 66.67\% to 76.19\% on BIG-Bench analogies, 96.09\% to 94.53\% on ARC-Challenge and 54.69\% to 50.00\% on 3D chiral rotation. Figure 5 uses the other scoring protocol. For example, the intact BIG-Bench exact score there is 73.02\%. The candidate-scoring archive contains aggregates, which preclude a paired item-level error analysis.
+\newpage
+\sect{6\quad What the grid losses can establish}
+Token loss measures how much probability the model assigns to each recorded answer token given the preceding reference tokens. A grid containing many background cells can have low loss while every decoded board contains a consequential error. Stage H supplies both a useful adaptation result and a cautionary example.
+
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Stage H stream & Frozen backbone & Expanded, step zero & Trained graft\\\midrule
+RE-ARC & 0.788 & 0.821 & 0.229\\
+ARC-AGI-2 & 0.214 & 0.775 & 0.353\\\bottomrule
+\end{tabular}\captionof{table}{Reported answer-token negative log likelihood (NLL), in nats. Both streams recorded zero exact answers under all three conditions. Each stage H stream reserved up to 24 validation examples.}
+\end{center}
+Training the newer lobe reduced ARC-AGI-2 loss relative to the expanded step-zero checkpoint. The frozen backbone still has lower loss on that slice. Removing H raises RE-ARC loss to 0.827 and ARC-AGI-2 loss to 0.770. A saved greedy generation on one ARC-AGI-2 example shows the intact eight-lobe model producing background zeros. These records do not supply an official solved-task rate.
+
+\subh{Uncertainty, controls and a decisive follow-up}
+The puzzle advantage is a descriptive comparison at one seed on one generator. It warrants a replication with independent training seeds, a locked set of fresh boards and a depth chosen on validation alone. Store board-level outcomes so that paired resampling can estimate differences, and time repeated inference batches after warmup. Report equal-latency, equal-training-compute and equal-data-exposure comparisons alongside parameter counts. On the pretrained backbone, fit a three-hub single-loop adapter and a parameter-matched nonrecurrent adapter on identical replay streams.
+
+For the language tasks, evaluation slices are small, and token-length caps can preserve only a suffix of the prompt or a prefix of the answer. The reported NLL averages batch token losses with example-count weights. Across-stage changes in shuffling, sequence budgets and response truncation complicate longitudinal comparisons. A separate audit should preserve item IDs, entire prompts, decoding rules and first-pass generated grids, then score grid shape, foreground cells and whole-task exactness. An edge-specific intervention that blocks F-to-G lateral reads while preserving F's residual writeback could isolate a direct routing contribution to analogy.
+
+\subh{Evidence and availability}
+The paper reanalyzes the lab's saved aggregate JSONs and source code. Experiment 9 supplies the complete large-grid sweep, experiments 4 and 7a--c the small-grid ablations, experiment 5 the multiview task, experiments 10--11 the middle-layer sidecars, and experiment 12 the stage metrics, candidate-scoring audit and generation examples. The $6\times6$ homogeneous-branch value in Figure 2 comes from the experiment 7c JSON (194/256). The project dossier instead lists 87.11\%. The separate experiment 2 baseline files and trained checkpoint binaries were unavailable in the local archive. This study did not retrain the models. The companion HTML embeds the data for the displays. The accompanying LaTeX, vector figures and extraction script allow inspection and rebuilding.
+\newpage
+\sect{Appendix\quad Architecture and experiment records}
+\begin{center}\small
+\begin{tabular}{clr r l}\toprule
+Stage & New training focus & $K$/hub & Hub params (M) & Updates at stage\\\midrule
+A & Kimi and state tracking &4&95.885&250\\
+B & Code and modular DAG &8&191.764&250\\
+C & FABLE.5 traces &12&287.643&250 + 600 continuation\\
+D & OpenR1-Math &16&383.521&250\\
+E & Hermes tool use &20&479.400&250\\
+F & Rotation, StepGame, SpartQA &24&575.279&250\\
+G & Procedural and verbal analogies &28&671.158&250\\
+H & RE-ARC and ARC-Challenge &32&767.037&300\\\bottomrule
+\end{tabular}\captionof{table}{Total parameters across three hubs, including frozen columns. Stage H uses 35\% replay probability. Its ARC-AGI-2 stream is evaluated separately.}
+\end{center}
+\subh{Locating a number}
+Within the project, \loc{runs/exp9_sudoku9_converged/results_sudoku9_base.json} records solved fractions at \loc{results.<arch>.scaling.<T>.test_ood.exact_match}. The same entries hold measured batch latency. \loc{profiler.py} computes the FLOP estimates. In \loc{runs/exp12_qwen4_35b_blackwell/}, the deep-shuffled C metrics hold \loc{lesions.intact_state.diagnostics.<layer>.lateral_attn}. The H metrics hold the intact scaling sweep, stream loss and each group-masking result. \loc{qwen4_stageH_fair_mcq_compare.json} stores the two candidate-scoring rows. The reference implementations are \loc{CorticalBranchTransformer} in \loc{models.py}, \loc{CorticalBranchSidecar} in \loc{stage2_graft.py} and \loc{QwenCorticalHub} in \loc{qwen4_cortical_grow.py}.
+
+\renewcommand{\refname}{Related work}
+\begin{thebibliography}{9}
+\bibitem{ut} M. Dehghani, S. Gouws, O. Vinyals, J. Uszkoreit and L. Kaiser. \emph{Universal Transformers}. ICLR, 2019. \href{https://arxiv.org/abs/1807.03819}{arXiv:1807.03819}.
+\bibitem{huginn} J. Geiping et al. \emph{Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach}. 2025. \href{https://arxiv.org/abs/2502.05171}{arXiv:2502.05171}.
+\bibitem{trm} A. Jolicoeur-Martineau. \emph{Less is More: Recursive Reasoning with Tiny Networks}. 2025. \href{https://arxiv.org/abs/2510.04871}{arXiv:2510.04871}.
+\bibitem{mhc} Z. Xie et al. \emph{mHC: Manifold-Constrained Hyper-Connections}. ICML, PMLR 306, 2026. \href{https://proceedings.mlr.press/v306/xie26aa.html}{PMLR proceedings}.
+\bibitem{progressive} A. A. Rusu et al. \emph{Progressive Neural Networks}. 2016. \href{https://arxiv.org/abs/1606.04671}{arXiv:1606.04671}.
+\end{thebibliography}
+\end{document}
